@@ -1,0 +1,31 @@
+[
+  {
+    "id": "package-1780390189919",
+    "name": "1. Hafta",
+    "description": "BU haftaki ders içeriği",
+    "zipName": "IMD706_H01-eo.zip",
+    "launchUrl": "/courses/1/scorm/package-1780390189919/extracted/index_lms.html",
+    "createdAt": "2026-06-02T08:49:50.104Z",
+    "progress": 100
+  },
+  {
+    "id": "package-1780398013799",
+    "name": "2. Hafta",
+    "description": "deneme",
+    "zipName": "YON704_H02.zip",
+    "launchUrl": "/courses/1/scorm/package-1780398013799/extracted/index_lms.html",
+    "totalItems": 1,
+    "progress": 100,
+    "createdAt": "2026-06-02T11:00:13.956Z"
+  },
+  {
+    "id": "package-1780398373127",
+    "name": "3. Hafta",
+    "description": "içerik deneme",
+    "zipName": "YON704_H04.zip",
+    "launchUrl": "/courses/1/scorm/package-1780398373127/extracted/index_lms.html",
+    "totalItems": 1,
+    "progress": 10,
+    "createdAt": "2026-06-02T11:06:13.265Z"
+  }
+]

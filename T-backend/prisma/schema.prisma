@@ -1,0 +1,166 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+}
+
+// ==============================
+// MODELS
+// ==============================
+
+// En üst seviye: Fakülte / Yüksekokul vb.
+model Faculty {
+  id          Int          @id @default(autoincrement())
+  name        String       @db.NVarChar(255)
+  code        String?      @unique @db.NVarChar(50) // Örn: IKT, MIM
+  isActive    Boolean      @default(true) // Aktif/Pasif durumu
+  
+  // Relations
+  departments Department[]
+  instructors Instructor[]
+  students    Student[]
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  createdBy   String?      @default("Sistem Yöneticisi") @db.NVarChar(100)
+  updatedBy   String?      @db.NVarChar(100)
+
+  @@map("Faculties")
+}
+
+// Alt seviye: Bölüm
+model Department {
+  id          Int          @id @default(autoincrement())
+  name        String       @db.NVarChar(255)
+  code        String?      @unique @db.NVarChar(50) // Örn: ISL, MAL
+  isActive    Boolean      @default(true) // Aktif/Pasif durumu
+  
+  // Relations
+  facultyId   Int
+  faculty     Faculty      @relation(fields: [facultyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  courses     Course[]
+  students    Student[]
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  createdBy   String?      @default("Sistem Yöneticisi") @db.NVarChar(100)
+  updatedBy   String?      @db.NVarChar(100)
+
+  @@map("Departments")
+}
+
+// Eğitmen
+model Instructor {
+  id          Int          @id @default(autoincrement())
+  firstName   String       @db.NVarChar(100)
+  lastName    String       @db.NVarChar(100)
+  title       String?      @db.NVarChar(100) // Prof. Dr., Doç. Dr. vs.
+  email       String?      @db.NVarChar(255)
+  isActive    Boolean      @default(true) // Aktif/Pasif durumu
+  
+  // Relations
+  facultyId   Int
+  faculty     Faculty      @relation(fields: [facultyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  courses     Course[]
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  createdBy   String?      @default("Sistem Yöneticisi") @db.NVarChar(100)
+  updatedBy   String?      @db.NVarChar(100)
+
+  @@map("Instructors")
+}
+
+// En alt seviye: Ders
+model Course {
+  id           Int                @id @default(autoincrement())
+  name         String             @db.NVarChar(255)
+  code         String             @db.NVarChar(50) // Örn: ISL101
+  credit       Float?
+  ects         Float?
+  isActive     Boolean            @default(true) // Aktif/Pasif durumu
+  
+  // Relations
+  departmentId Int
+  department   Department         @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  
+  instructorId Int?               // Dersin eğitmeni (Opsiyonel)
+  instructor   Instructor?        @relation(fields: [instructorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  // Ders kayıtları
+  enrollments  CourseEnrollment[]
+
+  // Dönem
+  term         String             @db.NVarChar(20) // GUZ, BAHAR, YAZ
+
+  // Yeni Eklenen Kurs Detay Alanları
+  description    String?            @db.NVarChar(Max)
+  imageUrl       String?            @db.NVarChar(1000)
+  weeklySchedule String?            @db.NVarChar(Max)
+  hasLiveClasses Boolean            @default(false)
+  hasExams       Boolean            @default(false)
+  hasAssignments Boolean            @default(false)
+  hasSharedFiles Boolean            @default(false)
+
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  createdBy    String?            @default("Sistem Yöneticisi") @db.NVarChar(100)
+  updatedBy    String?            @db.NVarChar(100)
+
+  // Aynı ders kodu ve eğitmen kombinasyonu tekil olacak
+  @@unique([code, instructorId])
+  @@map("Courses")
+}
+
+// Öğrenci Modeli
+model Student {
+  id           Int                @id @default(autoincrement())
+  studentNo    String             @unique @db.NVarChar(50) // Öğrenci Numarası
+  firstName    String             @db.NVarChar(100)
+  lastName     String             @db.NVarChar(100)
+  email        String?            @db.NVarChar(255)
+  isActive     Boolean            @default(true) // Aktif/Pasif durumu
+  
+  // Relations
+  facultyId    Int
+  faculty      Faculty            @relation(fields: [facultyId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  
+  departmentId Int
+  department   Department         @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  // Ders kayıtları
+  enrollments  CourseEnrollment[]
+
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  createdBy    String?            @default("Sistem Yöneticisi") @db.NVarChar(100)
+  updatedBy    String?            @db.NVarChar(100)
+
+  @@map("Students")
+}
+
+// Öğrenci-Ders Kayıt Tablosu (Junction Table)
+model CourseEnrollment {
+  id          Int      @id @default(autoincrement())
+
+  // Relations
+  studentId   Int
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  courseId    Int
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  enrolledAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdBy   String?  @default("Sistem Yöneticisi") @db.NVarChar(100)
+
+  // Aynı öğrenci aynı derse bir kez kayıt olabilir
+  @@unique([studentId, courseId])
+  @@map("CourseEnrollments")
+}
